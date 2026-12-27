@@ -1,4 +1,6 @@
-# xml-change-tracker
+<p align="center">
+  <img src="assets/banner.svg" alt="xml-change-tracker. What changed since yesterday?" width="100%"/>
+</p>
 
 A small tool that watches an XML product feed and keeps a history of
 prices and stock, so I can see what changed between two dates without
@@ -30,6 +32,12 @@ watching did not give exact quantities per warehouse, only a status
 "stock" here is an estimate from those thresholds, not an exact unit
 count. Good enough for spotting change. I would not trust it for
 inventory management.
+
+## Architecture
+
+<p align="center">
+  <img src="assets/architecture.svg" alt="How xml-change-tracker fits together: XML feed, tracker snapshot, history CSV, dashboard, changes." width="100%"/>
+</p>
 
 ## Running it
 
@@ -86,6 +94,12 @@ same. The XML is expected to have repeating `<product>` nodes with a
 - [Streamlit](https://streamlit.io/) for the dashboard
 - `requests` for downloading the feed, CSV for storage
 - Docker for the dashboard
+
+## Examples and security
+
+A worked example with sample snapshots is in
+[docs/EXAMPLES.md](docs/EXAMPLES.md). To report a security problem, see
+[SECURITY.md](SECURITY.md).
 
 ## Things I still want to do
 

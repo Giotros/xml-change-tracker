@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" role="img" aria-label="xml-change-tracker logo">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#24352f"/><stop offset="1" stop-color="#101a17"/></linearGradient></defs>
+<rect x="6" y="6" width="228" height="228" rx="48" fill="url(#g)" stroke="#5a6d63" stroke-width="3"/>
+<g stroke="#cfdcd2" stroke-width="2" opacity="0.3" stroke-linecap="round"><path d="M45 30 l-8 24"/><path d="M195 35 l-8 24"/><path d="M60 190 l-8 24"/><path d="M185 185 l-8 24"/></g>
+<text x="120" y="138" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="76" fill="#f2f0e6">&lt;/&gt;</text><path d="M52 176 H188" stroke="#f5c95c" stroke-width="6" stroke-linecap="round"/><path d="M158 160 L190 176 L158 192" fill="none" stroke="#f5c95c" stroke-width="6" stroke-linecap="round"/>
+</svg>

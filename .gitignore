@@ -18,7 +18,7 @@ ENV/
 !.env.example
 .streamlit/secrets.toml
 
-# Tracked feed data — πραγματικά δεδομένα, δεν ανεβαίνουν στο repo
+# Tracked feed data: real data stays out of the repo
 data/*
 !data/.gitkeep
 
@@ -31,3 +31,11 @@ data/*
 *.log
 .coverage
 .pytest_cache/
+# Keys and credentials
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+credentials.json
