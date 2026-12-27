@@ -1,104 +1,103 @@
 # xml-change-tracker
 
-Ένα μικρό εργαλείο που παρακολουθεί ένα XML product feed και κρατάει
-ιστορικό τιμών και αποθέματος, για να βλέπω τι άλλαξε ανάμεσα σε δύο
-ημερομηνίες χωρίς να ανοίγω το feed με το χέρι.
+A small tool that watches an XML product feed and keeps a history of
+prices and stock, so I can see what changed between two dates without
+opening the feed by hand.
 
-Το έφτιαξα για μια συγκεκριμένη δουλειά: ένα e-commerce feed όπου οι
-τιμές χονδρικής και η διαθεσιμότητα ανά αποθήκη αλλάζουν μέσα στη μέρα,
-και η ερώτηση που ερχόταν συνέχεια ήταν «τι άλλαξε από χθες;». Το feed
-από μόνο του δείχνει μόνο την τρέχουσα εικόνα, οπότε χρειαζόμουν κάτι
-να τραβάει snapshots και να τα συγκρίνει.
+I built it for a specific job: an e-commerce feed where wholesale
+prices and per-warehouse availability change during the day, and the
+question that kept coming back was "what changed since yesterday?".
+The feed alone only shows the current picture, so I needed something
+that takes snapshots and compares them.
 
-## Πώς δουλεύει
+## How it works
 
-Δύο κομμάτια, χωρίς βάση δεδομένων:
+Two pieces, no database:
 
-- **`tracker.py`** — κατεβάζει το XML feed, διαβάζει τα `<product>`
-  nodes, κρατάει κωδικό, τιμή χονδρικής και συνολικό απόθεμα από τις
-  αποθήκες, και προσθέτει μία γραμμή ανά προϊόν στο `data/history.csv`
-  με timestamp. Τρέχει μία φορά και τελειώνει· το scheduling το αφήνω
-  σε cron (ή σε ό,τι άλλο τρέχει περιοδικά).
-- **`streamlit_app.py`** — dashboard πάνω στο `history.csv`. Διαλέγεις
-  δύο ημερομηνίες και σου δείχνει σύνολο προϊόντων, συνολικό απόθεμα και
-  μέση τιμή για την περίοδο, τα προϊόντα που άλλαξαν σε τιμή ή απόθεμα,
-  και τις 5 μεγαλύτερες αυξήσεις/μειώσεις αποθέματος.
+- **`tracker.py`**: downloads the XML feed, reads the `<product>`
+  nodes, keeps the code, wholesale price and total stock across
+  warehouses, and appends one row per product to `data/history.csv`
+  with a timestamp. It runs once and exits. Scheduling is left to
+  cron, or whatever else runs on a timer.
+- **`streamlit_app.py`**: a dashboard over `history.csv`. Pick two
+  dates and it shows total products, total stock and average price
+  for the period, the products that changed in price or stock, and
+  the 5 biggest stock increases and decreases.
 
-Μια λεπτομέρεια που αξίζει να ξέρει όποιος το διαβάζει: το feed που
-παρακολουθούσα δεν έδινε ακριβή ποσότητα ανά αποθήκη, μόνο κατάσταση
-(green/orange) και τα όρια ποσότητας που αντιστοιχούν σε κάθε
-κατάσταση. Οπότε το «απόθεμα» εδώ είναι εκτίμηση από αυτά τα όρια, όχι
-ακριβής αριθμός τεμαχίων. Για σύγκριση αλλαγών φτάνει· για inventory
-management δεν θα το εμπιστευόμουν.
+One detail worth knowing before you read the numbers: the feed I was
+watching did not give exact quantities per warehouse, only a status
+(green or orange) and the quantity thresholds behind each status. So
+"stock" here is an estimate from those thresholds, not an exact unit
+count. Good enough for spotting change. I would not trust it for
+inventory management.
 
-## Πώς τρέχει
+## Running it
 
-Χρειάζεται Python 3.10+.
+Needs Python 3.10 or newer.
 
 ```bash
 pip install -r requirements.txt
 
-# 1. Πάρε ένα snapshot του feed
+# 1. Take a snapshot of the feed
 XML_URL=https://example.com/feed.xml python tracker.py
 
-# 2. Δες το dashboard
+# 2. Open the dashboard
 streamlit run streamlit_app.py
 ```
 
-Το URL του feed δίνεται με το environment variable `XML_URL` (δες το
-`.env.example`) και δεν μπαίνει στον κώδικα. Το dashboard θέλει
-τουλάχιστον δύο snapshots σε διαφορετικές ημερομηνίες για να έχει νόημα
-η σύγκριση· με ένα μόνο snapshot θα σου πει να διαλέξεις άλλες
-ημερομηνίες.
+The feed URL comes from the `XML_URL` environment variable (see
+`.env.example`) and never goes in the code. The dashboard needs at
+least two snapshots on different dates for the comparison to mean
+anything. With a single snapshot it will ask you to pick other dates.
 
-Για να μαζεύεται ιστορικό μόνο του, βάλε το `tracker.py` σε cron, π.χ.
-κάθε πρωί:
+To collect history on its own, put `tracker.py` on cron, every
+morning for example:
 
 ```cron
 0 8 * * * cd /path/to/xml-change-tracker && XML_URL=https://example.com/feed.xml python tracker.py
 ```
 
-### Με Docker
+### With Docker
 
-Το `Dockerfile` σηκώνει το Streamlit dashboard:
+The `Dockerfile` runs the Streamlit dashboard:
 
 ```bash
 docker build -t xml-change-tracker .
 docker run -p 8501:8501 -v "$PWD/data:/app/data" xml-change-tracker
 ```
 
-Το volume χρειάζεται για να βλέπει το container το `data/history.csv`
-που γράφει το `tracker.py` στο host. Το ίδιο το tracking δεν τρέχει
-μέσα στο container — τρέχει ξεχωριστά, όπως παραπάνω.
+The volume is there so the container can see the `data/history.csv`
+that `tracker.py` writes on the host. Tracking itself does not run
+inside the container. It runs separately, as above.
 
-## Προσαρμογή σε άλλο feed
+## Adapting it to another feed
 
-Τα ονόματα των πεδίων στο `calculate_stock_and_price()` (τιμή
-χονδρικής, καταστάσεις αποθηκών, όρια ποσότητας) είναι αυτά του feed
-για το οποίο γράφτηκε το εργαλείο. Για άλλο feed αλλάζεις εκεί το
-mapping· η υπόλοιπη ροή (snapshot σε CSV, σύγκριση ημερομηνιών) μένει
-ίδια. Το XML αναμένεται να έχει επαναλαμβανόμενα `<product>` nodes με
-ένα πεδίο `code` ανά προϊόν.
+The field names in `calculate_stock_and_price()` (wholesale price,
+warehouse statuses, quantity thresholds) belong to the feed this tool
+was written for. For a different feed you change the mapping there.
+The rest of the flow, snapshot to CSV and date comparison, stays the
+same. The XML is expected to have repeating `<product>` nodes with a
+`code` field per product.
 
 ## Stack
 
-- Python, [pandas](https://pandas.pydata.org/) για το parsing του XML
-  και τις συγκρίσεις
-- [Streamlit](https://streamlit.io/) για το dashboard
-- `requests` για το κατέβασμα του feed, CSV για αποθήκευση
-- Docker για το dashboard
+- Python, [pandas](https://pandas.pydata.org/) for XML parsing and
+  comparisons
+- [Streamlit](https://streamlit.io/) for the dashboard
+- `requests` for downloading the feed, CSV for storage
+- Docker for the dashboard
 
-## Επόμενα που έχω στο μυαλό
+## Things I still want to do
 
-- Το field mapping να βγει σε config αρχείο, αντί να αλλάζεις κώδικα
-  για κάθε feed.
-- Ειδοποίηση όταν αλλάζει τιμή σε προϊόν που παρακολουθώ, αντί να
-  ανοίγω το dashboard για να το δω.
-- Να μην γράφεται διπλό snapshot αν το tracker τρέξει δύο φορές την
-  ίδια μέρα χωρίς αλλαγές.
-- Μερικά tests στο parsing, γιατί τα XML feeds αλλάζουν σχήμα χωρίς να
-  ρωτήσουν κανέναν.
+- Move the field mapping into a config file, instead of editing code
+  for every feed.
+- Get notified when a price changes on a product I watch, instead of
+  opening the dashboard to check.
+- Avoid writing a duplicate snapshot when the tracker runs twice in
+  one day with no changes.
+- A few tests around the parsing, because XML feeds change shape
+  without asking anyone.
 
 ## License
 
-MIT — δες το [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
