@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.env.*
+.streamlit/secrets.toml
+data/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+README.md
+LICENSE

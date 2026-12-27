@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Tracked feed data — πραγματικά δεδομένα, δεν ανεβαίνουν στο repo
+data/*
+!data/.gitkeep
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+
+# Logs / test artifacts
+*.log
+.coverage
+.pytest_cache/
